@@ -134,6 +134,36 @@ class IdentifierRegexTest {
         assertFalse(IdentifierRegex.isLegacyPdbId(id));
     }
 
+    @ParameterizedTest(name = "isCsmId({0})")
+    @ValueSource(strings = {
+            "AF_AFB3EWR1F1",
+            "af_afo94903f2",
+            "MA_MABAKCEPC0001",
+            "ma_mabakcepc0001"
+    })
+    void isCsmIdTrueForComputedModelIds(String id) {
+        assertTrue(IdentifierRegex.isCsmId(id));
+        assertFalse(IdentifierRegex.isAnyPdbId(id));
+    }
+
+    @ParameterizedTest(name = "isCsmId(false) for {0}")
+    @NullSource
+    @ValueSource(strings = {
+            "",
+            "AF_",
+            "MA_",
+            "AF-1234",
+            "AF-B3EWR1-F1",
+            "ma-bak-cepc-0001",
+            "AF_AFB3EWR1",
+            "MA_BAKCEPC0001",
+            "1ABC",
+            "pdb_00001abc"
+    })
+    void isCsmIdFalseForNullOrInvalidInputs(String id) {
+        assertFalse(IdentifierRegex.isCsmId(id));
+    }
+
     @ParameterizedTest(name = "identifyFlavor() returns {1} for {0}")
     @MethodSource("validIdsWithFlavor")
     void identifyFlavorReturnsExpectedFlavorForValidIds(String id, PdbIdFlavor expectedFlavor) {
@@ -152,7 +182,13 @@ class IdentifierRegexTest {
 
     @ParameterizedTest(name = "identifyFlavor() throws for {0}")
     @NullSource
-    @ValueSource(strings = {"", "invalid", "pdb_00001abc" + IdentifierSeparator.ENTITY_SEPARATOR + "2"})
+    @ValueSource(strings = {
+            "",
+            "invalid",
+            "AF_AFB3EWR1F1",
+            "MA_MABAKCEPC0001",
+            "pdb_00001abc" + IdentifierSeparator.ENTITY_SEPARATOR + "2"
+    })
     void identifyFlavorThrowsForNullOrInvalidValues(String id) {
         assertThrows(IllegalArgumentException.class, () -> IdentifierRegex.identifyFlavor(id));
     }
@@ -166,6 +202,8 @@ class IdentifierRegexTest {
             "PDB_00001ABC",
             "pdb_00001AbC",
             "pdb_00001ab",
+            "AF_AFB3EWR1F1",
+            "MA_MABAKCEPC0001",
             "1abc" + "_" + "2",
             "pdb_00001abc" + "_" + "2"
     })
@@ -186,5 +224,9 @@ class IdentifierRegexTest {
         assertEquals("pdb_00001abc", IdentifierRegex.normalizePdbId("1abc", PdbIdFlavor.EXTENDED));
         assertEquals("1ABC", IdentifierRegex.normalizePdbId("pdb_00001abc", PdbIdFlavor.LEGACY));
         assertEquals("pdb_00001abc", IdentifierRegex.normalizePdbId("pdb_00001abc", PdbIdFlavor.EXTENDED));
+        assertEquals("AF_AFB3EWR1F1", IdentifierRegex.normalizePdbId("AF_AFB3EWR1F1", PdbIdFlavor.LEGACY));
+        assertEquals("AF_AFB3EWR1F1", IdentifierRegex.normalizePdbId("AF_AFB3EWR1F1", PdbIdFlavor.EXTENDED));
+        assertEquals("MA_MABAKCEPC0001", IdentifierRegex.normalizePdbId(" MA_MABAKCEPC0001 ", PdbIdFlavor.LEGACY));
+        assertEquals("MA_MABAKCEPC0001", IdentifierRegex.normalizePdbId(" MA_MABAKCEPC0001 ", PdbIdFlavor.EXTENDED));
     }
 }
