@@ -216,6 +216,8 @@ class IdentifierRegexTest {
     @Test
     void normalizePdbIdThrowsExceptionForInvalidId() {
         assertThrows(IllegalArgumentException.class, () -> IdentifierRegex.normalizePdbId("invalid", PdbIdFlavor.LEGACY));
+        assertThrows(IllegalArgumentException.class, () -> IdentifierRegex.normalizePdbId("AF_AFB3EWR1F1", PdbIdFlavor.LEGACY));
+        assertThrows(IllegalArgumentException.class, () -> IdentifierRegex.normalizePdbId("MA_MABAKCEPC0001", PdbIdFlavor.EXTENDED));
     }
 
     @Test
@@ -224,9 +226,5 @@ class IdentifierRegexTest {
         assertEquals("pdb_00001abc", IdentifierRegex.normalizePdbId("1abc", PdbIdFlavor.EXTENDED));
         assertEquals("1ABC", IdentifierRegex.normalizePdbId("pdb_00001abc", PdbIdFlavor.LEGACY));
         assertEquals("pdb_00001abc", IdentifierRegex.normalizePdbId("pdb_00001abc", PdbIdFlavor.EXTENDED));
-        assertEquals("AF_AFB3EWR1F1", IdentifierRegex.normalizePdbId("AF_AFB3EWR1F1", PdbIdFlavor.LEGACY));
-        assertEquals("AF_AFB3EWR1F1", IdentifierRegex.normalizePdbId("AF_AFB3EWR1F1", PdbIdFlavor.EXTENDED));
-        assertEquals("MA_MABAKCEPC0001", IdentifierRegex.normalizePdbId(" MA_MABAKCEPC0001 ", PdbIdFlavor.LEGACY));
-        assertEquals("MA_MABAKCEPC0001", IdentifierRegex.normalizePdbId(" MA_MABAKCEPC0001 ", PdbIdFlavor.EXTENDED));
     }
 }

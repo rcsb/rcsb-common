@@ -130,16 +130,14 @@ public class IdentifierRegex {
     /**
      * Converts a PDB ID from an external source to the desired identifier flavor targetFlavor.
      *
-     * <p>Computed structure model IDs (AF_/MA_) are returned unchanged.
-     *
      * @param externalId the PDB ID received from an external resource
      * @param targetFlavor the backend flavor to convert to
      * @return the normalized ID of the database identifier flavor
+     * @throws IllegalArgumentException if the input is not a valid legacy/extended PDB ID
      */
     public static String normalizePdbId(String externalId, PdbIdFlavor targetFlavor) {
         if (externalId == null) return null;
         String trimmed = externalId.trim();
-        if (IdentifierRegex.isCsmId(trimmed)) return trimmed;
         boolean isLegacy = IdentifierRegex.isLegacyPdbId(trimmed);
         boolean isExtended = IdentifierRegex.isExtPdbId(trimmed.toLowerCase());
 
