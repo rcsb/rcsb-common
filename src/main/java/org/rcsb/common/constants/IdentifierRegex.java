@@ -4,7 +4,7 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 
 /**
- * Regular expressions for PDB identifiers, plus convenience methods to test strings against them.
+ * Regular expressions for PDB and CSM identifiers, plus convenience methods to test strings against them.
  *
  * <p>Two identifier flavours are supported: the legacy 4-character id (e.g. {@code 1abc}) and the
  * extended id (e.g. {@code pdb_00001abc}). Both may optionally carry a suffix built from the
@@ -17,6 +17,12 @@ public class IdentifierRegex {
     private static final String PDB_ID_REGEX_VALUE = "\\d" + ALPHANUM_VALUE + "{3}";
 
     private static final String EXT_PDB_ID_REGEX_VALUE = "pdb_[a-z0-9]{8}";
+
+    private static final String AF_CSM_ID_REGEX_VALUE = "AF_AF[A-Z0-9]+F\\d+";
+
+    private static final String MA_CSM_ID_REGEX_VALUE = "MA_MA[A-Z0-9]+";
+
+    private static final String CSM_ID_REGEX_VALUE = "(?:" + AF_CSM_ID_REGEX_VALUE + "|" + MA_CSM_ID_REGEX_VALUE + ")";
 
     // this prefix supports transition periods when both legacy and extended IDs must be handled.
     private static final String EXTENDED_PREFIX = "pdb_0000";
@@ -42,6 +48,10 @@ public class IdentifierRegex {
     /** An extended PDB id with an optional assembly, interface, entity or entity instance suffix. */
     public static final Pattern EXT_PDB_ID_WITH_SUFFIX_REGEX =
             Pattern.compile("^" + EXT_PDB_ID_REGEX_VALUE + SUFFIX_REGEX_VALUE + "$");
+
+    /** Canonical RCSB computed structure model id in AF_/MA_ namespace, e.g. {@code AF_AFB3EWR1F1}. */
+    public static final Pattern CSM_ID_REGEX =
+            Pattern.compile("^" + CSM_ID_REGEX_VALUE + "$", Pattern.CASE_INSENSITIVE);
 
     private IdentifierRegex() {}
 
@@ -86,6 +96,16 @@ public class IdentifierRegex {
     }
 
     /**
+     * Tells whether the given string is a computed structure model id with AF_/MA_ namespace.
+     *
+     * @param id the string to test, can be null
+     * @return true if the string is a computed structure model id, false otherwise or if id is null
+     */
+    public static boolean isCsmId(String id) {
+        return id != null && CSM_ID_REGEX.matcher(id).matches();
+    }
+
+    /**
      * Identifies the identifier flavour from the input.
      *
      * <p>Extended identifiers are recognized case-insensitively.
@@ -108,10 +128,12 @@ public class IdentifierRegex {
     }
 
     /**
-     * Converts a PDB ID from an external source to the desired identifier flavor targetFlavor
+     * Converts a PDB ID from an external source to the desired identifier flavor targetFlavor.
+     *
      * @param externalId the PDB ID received from an external resource
      * @param targetFlavor the backend flavor to convert to
      * @return the normalized ID of the database identifier flavor
+     * @throws IllegalArgumentException if the input is not a valid legacy/extended PDB ID
      */
     public static String normalizePdbId(String externalId, PdbIdFlavor targetFlavor) {
         if (externalId == null) return null;
